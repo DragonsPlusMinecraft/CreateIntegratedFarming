@@ -37,6 +37,7 @@ import plus.dragons.createintegratedfarming.api.harvester.CustomHarvestBehaviour
 import plus.dragons.createintegratedfarming.common.farming.harvest.GlowBerryHarvestBehaviour;
 import plus.dragons.createintegratedfarming.common.fishing.net.FishingNetCatchProviders;
 import plus.dragons.createintegratedfarming.common.fishing.net.FishingNetMedium;
+import plus.dragons.createintegratedfarming.common.fishing.net.FishingNetSailAttachment;
 import plus.dragons.createintegratedfarming.common.network.CIFPackets;
 import plus.dragons.createintegratedfarming.common.ranching.roost.display.RoostingDisplaySync;
 import plus.dragons.createintegratedfarming.common.registry.CIFArmInteractionPoints;
@@ -108,6 +109,7 @@ public class CIFCommon {
         REGISTRATE.registerEventListeners(modBus);
         CIFCreativeModeTabs.register(modBus);
         CIFBlocks.register(modBus);
+        FishingNetSailAttachment.register();
         CIFBlockEntities.register(modBus);
         CIFArmInteractionPoints.register(modBus);
         CIFDataMaps.register(modBus);
