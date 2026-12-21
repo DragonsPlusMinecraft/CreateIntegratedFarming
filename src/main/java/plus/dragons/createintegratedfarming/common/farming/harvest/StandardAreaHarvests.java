@@ -22,6 +22,9 @@ import com.simibubi.create.AllTags.AllBlockTags;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -42,6 +45,9 @@ import plus.dragons.createintegratedfarming.api.harvester.AreaHarvestContext;
 import plus.dragons.createintegratedfarming.api.harvester.CustomHarvestBehaviour;
 
 public final class StandardAreaHarvests {
+    private static final ResourceKey<Block> FARM_AND_CHARM_LETTUCE = ResourceKey.create(
+            Registries.BLOCK, ResourceLocation.fromNamespaceAndPath("farm_and_charm", "lettuce_crop"));
+
     private StandardAreaHarvests() {}
 
     public static boolean harvest(AreaHarvestContext context, BlockPos pos, BlockState state) {
@@ -55,6 +61,14 @@ public final class StandardAreaHarvests {
         HarvestDefinition definition = getDefinition(context, pos, state);
         if (definition == null)
             return false;
+
+        // Lettuce drops no seeds. Reset to the crop's initial state, clearing the big and giant flags.
+        if (state.is(FARM_AND_CHARM_LETTUCE) && context.replant()
+                && definition.replantedState().canSurvive(context.level(), pos)) {
+            CustomHarvestBehaviour.harvestBlock(
+                    context.level(), pos, definition.replantedState(), null, context.tool(), 1.0F, context::collect);
+            return true;
+        }
 
         List<ItemStack> drops = new ArrayList<>();
         CustomHarvestBehaviour.harvestBlock(
