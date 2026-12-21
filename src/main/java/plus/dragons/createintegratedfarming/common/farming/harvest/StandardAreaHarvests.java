@@ -62,7 +62,7 @@ public final class StandardAreaHarvests {
 
         if (context.replant()
                 && definition.replantedState().canSurvive(context.level(), pos)
-                && consumeSeed(context, drops, definition.seed()))
+                && HarvestOperations.consumeSeed(context, drops, definition.seed()))
             context.level().setBlockAndUpdate(pos, definition.replantedState());
         drops.forEach(context::collect);
         return true;
@@ -126,17 +126,6 @@ public final class StandardAreaHarvests {
 
     private static boolean isReady(int age, int maximum, boolean partial) {
         return partial ? age > 0 : age == maximum;
-    }
-
-    private static boolean consumeSeed(
-            AreaHarvestContext context, List<ItemStack> drops, Item seed) {
-        for (ItemStack stack : drops) {
-            if (!stack.is(seed))
-                continue;
-            stack.shrink(1);
-            return true;
-        }
-        return !context.extractSeed(stack -> stack.is(seed), 1).isEmpty();
     }
 
     private record HarvestDefinition(BlockState replantedState, Item seed) {}

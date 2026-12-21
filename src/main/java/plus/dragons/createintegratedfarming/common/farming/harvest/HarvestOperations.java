@@ -29,6 +29,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import org.jetbrains.annotations.Nullable;
 import plus.dragons.createintegratedfarming.api.harvester.AreaHarvestContext;
 import plus.dragons.createintegratedfarming.api.harvester.CustomHarvestBehaviour;
 
@@ -72,17 +73,23 @@ public final class HarvestOperations {
 
     public static boolean harvestPlant(AreaHarvestContext context, List<BlockPos> parts,
             BlockPos anchor, BlockState replanted, Item seed) {
-        return harvestPlant(context, parts, anchor, replanted, seed, false);
+        return harvestPlant(context, parts, anchor, replanted, seed, null);
+    }
+
+    /** Use one fallback drop from this harvest only if neither drops nor storage supply a seed. */
+    public static boolean harvestPlant(AreaHarvestContext context, List<BlockPos> parts,
+            BlockPos anchor, BlockState replanted, Item seed, @Nullable Item fallbackDrop) {
+        return harvestPlant(context, parts, anchor, replanted, seed, fallbackDrop, false);
     }
 
     /** Harvest a growing vine while retaining its original starting segment when replanting is enabled. */
     public static boolean harvestGrowingPlant(AreaHarvestContext context, List<BlockPos> parts,
             BlockPos anchor, BlockState growingState) {
-        return harvestPlant(context, parts, anchor, growingState, Items.AIR, true);
+        return harvestPlant(context, parts, anchor, growingState, Items.AIR, null, true);
     }
 
     private static boolean harvestPlant(AreaHarvestContext context, List<BlockPos> parts,
-            BlockPos anchor, BlockState replanted, Item seed, boolean keepRoot) {
+            BlockPos anchor, BlockState replanted, Item seed, @Nullable Item fallbackDrop, boolean keepRoot) {
         if (!(context.level() instanceof ServerLevel level) || !canHarvest(context, parts)
                 || !context.claimHarvest(anchor))
             return false;
@@ -101,7 +108,9 @@ public final class HarvestOperations {
         for (int i = 0; i < parts.size(); i++)
             level.setBlock(parts.get(i), states.get(i).getFluidState().createLegacyBlock(),
                     Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
-        if (context.replant() && replanted.canSurvive(level, anchor) && (keepRoot || consumeSeed(context, drops, seed)))
+        if (context.replant() && replanted.canSurvive(level, anchor)
+                && (keepRoot || consumeSeed(context, drops, seed)
+                        || (fallbackDrop != null && consumeDrop(drops, fallbackDrop))))
             level.setBlock(anchor, replanted, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
         // Publish neighbour changes only once the whole plant is in its final state.
         for (int i = 0; i < parts.size(); i++) {
@@ -113,13 +122,17 @@ public final class HarvestOperations {
         return true;
     }
 
-    private static boolean consumeSeed(AreaHarvestContext context, List<ItemStack> drops, Item seed) {
+    static boolean consumeSeed(AreaHarvestContext context, List<ItemStack> drops, Item seed) {
+        return consumeDrop(drops, seed) || !context.extractSeed(stack -> stack.is(seed), 1).isEmpty();
+    }
+
+    private static boolean consumeDrop(List<ItemStack> drops, Item item) {
         for (ItemStack stack : drops) {
-            if (!stack.isEmpty() && stack.is(seed)) {
+            if (!stack.isEmpty() && stack.is(item)) {
                 stack.shrink(1);
                 return true;
             }
         }
-        return !context.extractSeed(stack -> stack.is(seed), 1).isEmpty();
+        return false;
     }
 }

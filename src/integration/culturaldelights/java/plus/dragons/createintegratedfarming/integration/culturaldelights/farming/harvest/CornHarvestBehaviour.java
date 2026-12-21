@@ -35,7 +35,8 @@ public class CornHarvestBehaviour extends AreaCompatibleHarvestBehaviour {
         if (!state.is(ModBlocks.CORN.get()))
             return false;
         int age = state.getValue(CornBlock.AGE);
-        if (age == 0 || (age < 7 && !context.harvestPartiallyGrown())
+        boolean mature = age == 7;
+        if (age == 0 || (!mature && !context.harvestPartiallyGrown())
                 || state.getValue(CornBlock.HEIGHT) > CornBlock.getExpectedMaxHeight(age))
             return false;
         BlockPos root = pos.below(state.getValue(CornBlock.HEIGHT));
@@ -50,7 +51,8 @@ public class CornHarvestBehaviour extends AreaCompatibleHarvestBehaviour {
                 return false;
             parts.add(part);
         }
+        // Mature corn drops only cobs. One cob crafts into one planting item.
         return HarvestOperations.harvestPlant(context, parts, root, ModBlocks.CORN.get().defaultBlockState(),
-                ModItems.CORN_KERNELS.get());
+                ModItems.CORN_KERNELS.get(), mature ? ModItems.CORN_COB.get() : null);
     }
 }
