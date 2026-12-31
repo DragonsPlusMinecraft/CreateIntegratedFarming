@@ -1,6 +1,11 @@
 ## Welcome to **Create Integrated Farming**
 A mod offering integrated farming automation for Create.
 
+## Integration guides
+
+* [Modpack and datapack guide](MODPACK_README.md) covers crop support, Mechanical Arm picking rules, saw tags, and roost production.
+* [Developer guide](DEV_README.md) covers custom harvest behaviours and Create integration points.
+
 ## Contribute
 Feel free to open a PR to either translate the mod or to add another feature! All help is appreciated!
 ### If you want to help us to translate...

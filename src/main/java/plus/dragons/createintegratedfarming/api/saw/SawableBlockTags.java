@@ -23,12 +23,10 @@ import com.simibubi.create.content.kinetics.saw.SawBlockEntity;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.block.Block;
+import plus.dragons.createintegratedfarming.common.CIFCommon;
 
 /**
  * Block tags for blocks that can be handled by {@link SawBlockEntity Mechanical Saw}.
- * <p>
- * Since this controlls Create's behaviour and might be a part of Create's implementation in the future,
- * tags here uses Create's namespace.
  */
 public interface SawableBlockTags {
     /**
@@ -39,4 +37,8 @@ public interface SawableBlockTags {
      * For plants that grows vertically but breaks instantly when the root is cut, like Powdery Cannon.
      */
     TagKey<Block> FRAGILE_VERTICAL_PLANTS = TagKey.create(Registries.BLOCK, Create.asResource("vertical_plants/fragile"));
+    /**
+     * Speeds up cutting blocks that the saw can already break.
+     */
+    TagKey<Block> FAST_SAWING = TagKey.create(Registries.BLOCK, CIFCommon.asResource("fast_sawing"));
 }

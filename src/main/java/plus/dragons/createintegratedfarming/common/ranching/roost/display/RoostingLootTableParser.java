@@ -58,6 +58,17 @@ public final class RoostingLootTableParser {
         return parse(key, new HashSet<>());
     }
 
+    /** Resolve a single deterministic item without rolling the table during arm simulation. */
+    public ItemStack guaranteedSingleItem(ResourceKey<LootTable> key) {
+        Result result = parse(key);
+        if (result.status() != LootDisplayStatus.EXACT || result.outputs().size() != 1)
+            return ItemStack.EMPTY;
+        var output = result.outputs().getFirst();
+        return !output.conditional() && output.count().isExact() && output.count().minimum() == 1
+                ? output.ingredient()
+                : ItemStack.EMPTY;
+    }
+
     private Result parse(ResourceKey<LootTable> key, Set<ResourceKey<LootTable>> visiting) {
         var registries = server.reloadableRegistries().get();
         LootTable table = registries.registryOrThrow(Registries.LOOT_TABLE).get(key);
@@ -71,7 +82,7 @@ public final class RoostingLootTableParser {
                     .getOrThrow(error -> new IllegalStateException("Could not encode loot table " + key.location() + ": " + error));
             return parseTable(encoded.getAsJsonObject(), visiting);
         } catch (RuntimeException exception) {
-            CIFCommon.LOGGER.warn("Could not inspect roost production loot table {}", key.location(), exception);
+            CIFCommon.LOGGER.warn("Could not inspect loot table {}", key.location(), exception);
             return Result.complex();
         } finally {
             visiting.remove(key);
@@ -114,6 +125,8 @@ public final class RoostingLootTableParser {
     }
 
     private Result parseEntry(JsonObject entry, Set<ResourceKey<LootTable>> visiting, boolean parentConditional) {
+        if (entry.has("weight") && entry.get("weight").getAsInt() <= 0)
+            return Result.complex();
         String type = string(entry, "type");
         boolean conditional = parentConditional || hasConditions(entry);
         Result result;

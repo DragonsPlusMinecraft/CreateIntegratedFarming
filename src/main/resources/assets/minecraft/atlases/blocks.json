@@ -6,60 +6,23 @@
       "prefix": "entity/chicken/"
     },
     {
-      "type": "single",
-      "resource": "confluence:entity/animal/duck/duck_1"
-    },
-    {
-      "type": "single",
-      "resource": "confluence:entity/animal/duck/duck_2"
-    },
-    {
-      "type": "single",
-      "resource": "untitledduckmod:entity/duck"
-    },
-    {
-      "type": "single",
-      "resource": "untitledduckmod:entity/duck_female"
-    },
-    {
-      "type": "single",
-      "resource": "untitledduckmod:entity/duck_campbell"
-    },
-    {
-      "type": "single",
-      "resource": "untitledduckmod:entity/duck_pekin"
-    },
-    {
-      "type": "single",
-      "resource": "untitledduckmod:entity/goose"
-    },
-    {
-      "type": "single",
-      "resource": "untitledduckmod:entity/canadian_goose"
-    },
-    {
-      "type": "single",
-      "resource": "untitledduckmod:entity/greylag_goose"
-    },
-    {
-      "type": "single",
-      "resource": "untitledduckmod:entity/sus_goose"
-    },
-    {
-      "type": "single",
-      "resource": "untitledduckmod:entity/ping_goose"
-    },
-    {
-      "type": "single",
-      "resource": "untitledduckmod:entity/untitled_goose"
-    },
-    {
-      "type": "single",
-      "resource": "environmental:entity/duck/duck"
-    },
-    {
-      "type": "single",
-      "resource": "autumnity:entity/turkey"
+      "type": "create_integrated_farming:optional_sprites",
+      "resources": [
+        "confluence:entity/animal/duck/duck_1",
+        "confluence:entity/animal/duck/duck_2",
+        "untitledduckmod:entity/duck",
+        "untitledduckmod:entity/duck_female",
+        "untitledduckmod:entity/duck_campbell",
+        "untitledduckmod:entity/duck_pekin",
+        "untitledduckmod:entity/goose",
+        "untitledduckmod:entity/canadian_goose",
+        "untitledduckmod:entity/greylag_goose",
+        "untitledduckmod:entity/sus_goose",
+        "untitledduckmod:entity/ping_goose",
+        "untitledduckmod:entity/untitled_goose",
+        "environmental:entity/duck/duck",
+        "autumnity:entity/turkey"
+      ]
     }
   ]
 }

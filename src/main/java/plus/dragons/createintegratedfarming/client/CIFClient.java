@@ -18,13 +18,22 @@
 
 package plus.dragons.createintegratedfarming.client;
 
+import java.util.List;
+import java.util.Optional;
 import net.createmod.ponder.foundation.PonderIndex;
+import net.minecraft.client.renderer.texture.atlas.SpriteSource;
+import net.minecraft.client.renderer.texture.atlas.SpriteSourceType;
+import net.minecraft.client.renderer.texture.atlas.sources.SingleFile;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.packs.resources.ResourceManager;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
+import net.neoforged.neoforge.client.event.RegisterSpriteSourceTypesEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import plus.dragons.createintegratedfarming.client.ponder.CIFPonderPlugin;
 import plus.dragons.createintegratedfarming.common.CIFCommon;
@@ -35,6 +44,7 @@ public class CIFClient {
     public CIFClient(IEventBus modBus) {
         // Register partial models before the first asynchronous resource reload starts.
         CIFPartialModels.init();
+        modBus.addListener((RegisterSpriteSourceTypesEvent event) -> event.register(CIFCommon.asResource("optional_sprites"), OptionalSprites.TYPE));
         modBus.addListener(EventPriority.LOWEST, CIFClient::init);
         NeoForge.EVENT_BUS.addListener(CIFClient::onLogout);
     }
@@ -45,5 +55,22 @@ public class CIFClient {
 
     private static void onLogout(ClientPlayerNetworkEvent.LoggingOut event) {
         RoostingDisplayClientCache.clear();
+    }
+
+    private record OptionalSprites(List<ResourceLocation> resources) implements SpriteSource {
+        private static final SpriteSourceType TYPE = new SpriteSourceType(ResourceLocation.CODEC.listOf()
+                .fieldOf("resources").xmap(OptionalSprites::new, OptionalSprites::resources));
+
+        @Override
+        public void run(ResourceManager manager, Output output) {
+            for (var id : resources)
+                if (ModList.get().isLoaded(id.getNamespace()))
+                    new SingleFile(id, Optional.empty()).run(manager, output);
+        }
+
+        @Override
+        public SpriteSourceType type() {
+            return TYPE;
+        }
     }
 }

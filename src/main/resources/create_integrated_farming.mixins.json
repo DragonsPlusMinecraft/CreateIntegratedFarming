@@ -8,6 +8,7 @@
     "create.BlockBreakingMovementBehaviourMixin",
     "create.HarvesterMovementBehaviourMixin",
     "create.SawBlockEntityMixin",
+    "create.SawCuttingSpeedMixin",
     "create.SawMovementBehaviourMixin",
     "create.SeatBlockMixin",
     "create.TreeCutterMixin"

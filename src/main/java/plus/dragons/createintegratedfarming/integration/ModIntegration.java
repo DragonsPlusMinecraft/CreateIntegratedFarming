@@ -53,6 +53,8 @@ public enum ModIntegration {
     HYBRID_AQUATIC(Mods.HYBRID_AQUATIC),
     CONFLUENCE(Mods.CONFLUENCE),
     VANILLA_BACKPORT(Mods.VANILLA_BACKPORT),
+    COBBLEMON(Mods.COBBLEMON),
+    BOUNTIFUL_FARES(Mods.BOUNTIFUL_FARES),
     TWILIGHT_FOREST(Mods.TWILIGHT_FOREST),
     TWILIGHT_DELIGHT(Mods.TWILIGHT_DELIGHT);
 
@@ -112,6 +114,8 @@ public enum ModIntegration {
         public static final String HYBRID_AQUATIC = "hybrid_aquatic";
         public static final String CONFLUENCE = "confluence";
         public static final String VANILLA_BACKPORT = "vanillabackport";
+        public static final String COBBLEMON = "cobblemon";
+        public static final String BOUNTIFUL_FARES = "bountifulfares";
         public static final String SIMULATED = "simulated";
         public static final String TWILIGHT_FOREST = "twilightforest";
         public static final String TWILIGHT_DELIGHT = "twilightdelight";

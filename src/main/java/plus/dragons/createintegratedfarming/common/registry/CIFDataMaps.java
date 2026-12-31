@@ -30,12 +30,14 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.util.valueproviders.ConstantInt;
 import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.material.Fluid;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.registries.datamaps.DataMapType;
 import net.neoforged.neoforge.registries.datamaps.RegisterDataMapTypesEvent;
 import plus.dragons.createintegratedfarming.common.CIFCommon;
+import plus.dragons.createintegratedfarming.common.farming.harvest.ArmHarvestRule;
 import plus.dragons.createintegratedfarming.common.ranching.roost.chicken.ChickenFoodFluid;
 import plus.dragons.createintegratedfarming.common.ranching.roost.chicken.ChickenFoodItem;
 
@@ -43,6 +45,10 @@ public class CIFDataMaps {
     private static final TagKey<Fluid> PLANT_OIL = TagKey.create(
             Registries.FLUID, ResourceLocation.fromNamespaceAndPath("c", "plantoil"));
 
+    public static final DataMapType<Block, ArmHarvestRule> ARM_HARVEST = DataMapType
+            .builder(CIFCommon.asResource("arm_harvest"), Registries.BLOCK, ArmHarvestRule.CODEC)
+            .synced(ArmHarvestRule.CODEC, true)
+            .build();
     public static final DataMapType<Item, ChickenFoodItem> CHICKEN_FOOD_ITEMS = DataMapType
             .builder(CIFCommon.asResource("chicken_food"), Registries.ITEM, ChickenFoodItem.CODEC)
             .synced(ChickenFoodItem.CODEC, true)
@@ -59,6 +65,7 @@ public class CIFDataMaps {
 
     @SubscribeEvent
     public static void registerDataMaps(final RegisterDataMapTypesEvent event) {
+        event.register(ARM_HARVEST);
         event.register(CHICKEN_FOOD_ITEMS);
         event.register(CHICKEN_FOOD_FLUIDS);
     }

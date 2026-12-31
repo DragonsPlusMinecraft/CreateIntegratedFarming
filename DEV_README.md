@@ -2,11 +2,11 @@
 
 This document describes the Java-facing integration APIs provided by Create: Integrated Farming. Modpack and datapack authors should use [MODPACK_README.md](MODPACK_README.md).
 
-The examples below target Minecraft 1.21.1, Create 6.0.10, and Create: Integrated Farming 1.3.x.
+The examples below target Minecraft 1.21.1, Create 6.0.10, and Create: Integrated Farming 1.5.0.
 
 ## Dependency
 
-Create: Integrated Farming is published to the DragonsPlus Maven repository:
+Use the DragonsPlus Maven repository for released builds.
 
 ```groovy
 repositories {
@@ -14,10 +14,10 @@ repositories {
 }
 
 dependencies {
-    compileOnly("plus.dragons.createintegratedfarming:create-integrated-farming-1.21.1:1.3.0")
+    compileOnly("plus.dragons.createintegratedfarming:create-integrated-farming-1.21.1:1.5.0")
 
     // Useful in a NeoForge ModDev development environment.
-    localRuntime("plus.dragons.createintegratedfarming:create-integrated-farming-1.21.1:1.3.0")
+    localRuntime("plus.dragons.createintegratedfarming:create-integrated-farming-1.21.1:1.5.0")
 }
 ```
 
@@ -111,7 +111,7 @@ public final class FruitingBushHarvestBehaviour implements CustomHarvestBehaviou
 
     private static boolean isReady(BlockState state, boolean partial) {
         int age = state.getValue(MyFruitingBushBlock.AGE);
-        return partial ? age > 0 : age == RIPE_AGE;
+        return partial ? age > RESET_AGE : age == RIPE_AGE;
     }
 }
 ```
@@ -179,7 +179,22 @@ Reference implementations are available in:
 - [Farmer's Delight tomato harvesting](src/integration/farmersdelight/java/plus/dragons/createintegratedfarming/integration/farmersdelight/farming/harvest/TomatoHarvestBehaviour.java)
 - [Windswept wild berry harvesting](src/integration/windswept/java/plus/dragons/createintegratedfarming/integration/windswept/farming/harvest/WildBerryHarvestBehaviour.java)
 - [Nether's Exoticism pitaya harvesting](src/integration/nethersexoticism/java/plus/dragons/createintegratedfarming/integration/nethersexoticism/farming/harvest/PitayaHarvestBehaviour.java)
+- [Cobblemon crops](src/integration/cobblemon/java/plus/dragons/createintegratedfarming/integration/cobblemon/farming/harvest/CobblemonHarvestBehaviour.java) share an `AreaCompatibleHarvestBehaviour` across both machines. Hearty Grains use a single root anchor. Berries use the existing block entity's harvest method so mutations survive collection.
+
+## Mechanical Arm inputs
+
+For a single block with a fixed yield, start with the [arm harvest data map](MODPACK_README.md#mechanical-arm-picking). The generic interaction point has priority `-1`, below Create's default priority of `0`. A dedicated point can handle a crop that depends on another mod's settings or loot tables.
+
+Create can simulate extraction multiple times before it finds an output. Keep simulation free of world changes, random rolls, and item spawns. On the server, recheck the current state before committing and return the item only when the state update succeeds.
+
+The [arm interaction point](src/main/java/plus/dragons/createintegratedfarming/common/farming/harvest/ArmHarvestInteractionPoint.java) handles selection, targeting, and transfer. The [Bountiful Fares adapter](src/integration/bountifulfares/java/plus/dragons/createintegratedfarming/integration/bountifulfares/farming/harvest/HangingFruitArmInteractionPointType.java) resolves the six fruit yields at server startup and refreshes table-based yields on datapack reload.
 
 ## Saw Tag Constants
 
-`SawableBlockTags.VERTICAL_PLANTS` and `SawableBlockTags.FRAGILE_VERTICAL_PLANTS` expose the `#create:vertical_plants` and `#create:vertical_plants/fragile` tags to Java integrations. Their datapack semantics are documented in [MODPACK_README.md](MODPACK_README.md).
+| `SawableBlockTags` constant | Block tag | Purpose |
+| --- | --- | --- |
+| `VERTICAL_PLANTS` | `#create:vertical_plants` | Recognize vertical plants as saw targets. |
+| `FRAGILE_VERTICAL_PLANTS` | `#create:vertical_plants/fragile` | Handle segments that would break when the root is cut. |
+| `FAST_SAWING` | `#create_integrated_farming:fast_sawing` | Cap the hardness used for cutting progress on already eligible blocks. |
+
+See the [datapack guide](MODPACK_README.md#vertical-plant-tags) for defaults and overrides.

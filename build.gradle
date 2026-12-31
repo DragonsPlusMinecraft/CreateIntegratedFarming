@@ -54,6 +54,8 @@ def allIntegrationSourceSets = [
         "hybridaquatic",
         "confluence",
         "vanillabackport",
+        "cobblemon",
+        "bountifulfares",
 ]
 
 def integrationSourceSetDependencies = [
@@ -387,6 +389,16 @@ dependencies {
 
     if (hasIntegration("starcatcher")) {
         starcatcherLocalImplementation("curse.maven:starcatcher-1357603:${starcatcher_version}")
+    }
+
+    if (hasIntegration("cobblemon")) {
+        cobblemonLocalImplementation("maven.modrinth:cobblemon:${cobblemon_version}")
+        cobblemonLocalImplementation("maven.modrinth:kotlin-for-forge:${kotlin_for_forge_version}")
+    }
+
+    if (hasIntegration("bountifulfares")) {
+        bountifulfaresLocalImplementation("maven.modrinth:bountiful-fares:${bountiful_fares_version}")
+        bountifulfaresLocalImplementation("maven.modrinth:nexuslib:${nexuslib_version}")
     }
 
     if (hasIntegration("hybridaquatic")) {
