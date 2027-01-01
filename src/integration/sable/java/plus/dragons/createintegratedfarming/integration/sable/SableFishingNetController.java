@@ -35,7 +35,6 @@ import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import it.unimi.dsi.fastutil.objects.Reference2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet;
-import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -50,13 +49,10 @@ import net.minecraft.world.level.entity.EntityTypeTest;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate.StructureBlockInfo;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.event.entity.player.ItemFishedEvent;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3d;
 import plus.dragons.createintegratedfarming.common.fishing.net.AbstractFishingNetContext;
 import plus.dragons.createintegratedfarming.common.fishing.net.AbstractFishingNetMovementBehaviour;
-import plus.dragons.createintegratedfarming.common.fishing.net.FishingNetCatchProviders;
 import plus.dragons.createintegratedfarming.config.CIFConfig;
 
 public final class SableFishingNetController {
@@ -379,11 +375,7 @@ public final class SableFishingNetController {
     private void catchFish(NetGroup group, long netPos, BlockPos fishingPos) {
         prepareContext(group, netPos);
         group.movementContext.position = fishingPos.getCenter();
-        var catchContext = group.context.buildFishingCatchContext(group.movementContext, level, fishingPos);
-        List<ItemStack> loots = new ArrayList<>(FishingNetCatchProviders.getCatch(catchContext));
-        var event = NeoForge.EVENT_BUS.post(new ItemFishedEvent(loots, 0, group.context.getFishingHook()));
-        if (!event.isCanceled())
-            loots.forEach(stack -> output(group, netPos, stack));
+        group.context.catchFish(group.movementContext, level, fishingPos, stack -> output(group, netPos, stack));
     }
 
     private void prepareContext(NetGroup group, long netPos) {

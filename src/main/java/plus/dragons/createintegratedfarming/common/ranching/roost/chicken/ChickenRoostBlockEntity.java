@@ -58,8 +58,8 @@ public class ChickenRoostBlockEntity extends AnimalRoostBlockEntity {
         Direction facing = getBlockState().getValue(HorizontalDirectionalBlock.FACING);
         Vec3 feedPos = Vec3.atBottomCenterOf(worldPosition)
                 .add(facing.getStepX() * .5f, 13 / 16f, facing.getStepZ() * .5f);
-        food.usingConvertsTo().ifPresent(remainer -> Containers.dropItemStack(
-                level, feedPos.x, feedPos.y, feedPos.z, remainer));
+        food.usingConvertsTo().ifPresent(remainder -> Containers.dropItemStack(
+                level, feedPos.x, feedPos.y, feedPos.z, remainder.copy()));
         level.addParticle(
                 new ItemParticleOption(ParticleTypes.ITEM, stack),
                 feedPos.x, feedPos.y, feedPos.z,

@@ -54,6 +54,7 @@ import net.neoforged.neoforge.items.ItemStackHandler;
 import org.jetbrains.annotations.Nullable;
 import plus.dragons.createintegratedfarming.common.ranching.roost.chicken.ChickenFood;
 import plus.dragons.createintegratedfarming.common.registry.CIFDataMaps;
+import plus.dragons.createintegratedfarming.common.registry.CIFItemTags;
 import plus.dragons.createintegratedfarming.config.CIFConfig;
 
 public abstract class AnimalRoostBlockEntity extends SmartBlockEntity implements IHaveGoggleInformation {
@@ -187,12 +188,15 @@ public abstract class AnimalRoostBlockEntity extends SmartBlockEntity implements
                     .create(LootContextParamSets.BLOCK);
             var lootStacks = lootTable.getRandomItems(lootParams);
             for (var stack : lootStacks) {
+                if (stack.isEmpty() || stack.is(CIFItemTags.ROOST_DISALLOWED))
+                    continue;
                 ItemStack remainder = ItemHandlerHelper.insertItem(inventory, stack, false);
                 inserted |= stack.getCount() != remainder.getCount();
                 if (!remainder.isEmpty()) remainders.add(remainder);
             }
-            if (inserted) {
-                outputInventoryBlocked = false;
+            outputInventoryBlocked = !inserted && !remainders.isEmpty();
+            // A fully filtered roll consumes the cycle without signalling a full inventory.
+            if (!lootStacks.isEmpty() && !outputInventoryBlocked) {
                 for (var remainder : remainders)
                     Containers.dropItemStack(
                             serverLevel,
@@ -201,12 +205,11 @@ public abstract class AnimalRoostBlockEntity extends SmartBlockEntity implements
                             worldPosition.getZ() + 0.5,
                             remainder);
                 eggTime = nextProductionTime();
-                level.playSound(
-                        null, worldPosition, productionSound(), SoundSource.BLOCKS,
-                        1.0F, (level.random.nextFloat() - level.random.nextFloat()) * 0.2F + 1.0F);
+                if (inserted)
+                    level.playSound(
+                            null, worldPosition, productionSound(), SoundSource.BLOCKS,
+                            1.0F, (level.random.nextFloat() - level.random.nextFloat()) * 0.2F + 1.0F);
                 changed = true;
-            } else {
-                outputInventoryBlocked = !lootStacks.isEmpty();
             }
             changed |= wasBlocked != outputInventoryBlocked;
         }

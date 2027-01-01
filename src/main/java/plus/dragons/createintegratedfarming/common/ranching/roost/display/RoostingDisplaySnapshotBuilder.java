@@ -43,6 +43,7 @@ import plus.dragons.createintegratedfarming.common.ranching.roost.display.Roosti
 import plus.dragons.createintegratedfarming.common.ranching.roost.display.RoostingDisplayRecipe.IntRange;
 import plus.dragons.createintegratedfarming.common.ranching.roost.display.RoostingDisplayRecipe.ItemFeedDisplay;
 import plus.dragons.createintegratedfarming.common.registry.CIFDataMaps;
+import plus.dragons.createintegratedfarming.common.registry.CIFItemTags;
 
 @ApiStatus.Internal
 public final class RoostingDisplaySnapshotBuilder {
@@ -79,7 +80,9 @@ public final class RoostingDisplaySnapshotBuilder {
                 new IntRange(profile.minimumProductionTicks(), profile.maximumProductionTicks()),
                 resolveItemFeeds(profile.itemFeedSource()),
                 fluidFeeds,
-                loot.outputs(),
+                loot.outputs().stream()
+                        .filter(output -> !output.ingredient().is(CIFItemTags.ROOST_DISALLOWED))
+                        .toList(),
                 loot.status());
     }
 

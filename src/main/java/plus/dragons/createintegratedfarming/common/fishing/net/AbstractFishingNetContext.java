@@ -37,8 +37,11 @@ import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.EventHooks;
+import net.neoforged.neoforge.event.entity.player.ItemFishedEvent;
 import org.jetbrains.annotations.ApiStatus;
+import plus.dragons.createintegratedfarming.common.registry.CIFItemTags;
 import plus.dragons.createintegratedfarming.config.CIFConfig;
 import plus.dragons.createintegratedfarming.mixin.LivingEntityAccessor;
 
@@ -112,12 +115,29 @@ public abstract class AbstractFishingNetContext<T extends FishingHook> {
                 .create(LootContextParamSets.ENTITY);
     }
 
+    private static Consumer<ItemStack> filterOutput(Consumer<ItemStack> output) {
+        return stack -> {
+            if (!stack.isEmpty() && !stack.is(CIFItemTags.FISHING_NET_DISALLOWED))
+                output.accept(stack);
+        };
+    }
+
+    @ApiStatus.Internal
+    public void catchFish(MovementContext context, ServerLevel level, BlockPos pos, Consumer<ItemStack> output) {
+        var catchContext = buildFishingCatchContext(context, level, pos);
+        var loot = FishingNetCatchProviders.getCatch(catchContext);
+        var event = NeoForge.EVENT_BUS.post(new ItemFishedEvent(loot, 0, getFishingHook()));
+        if (!event.isCanceled())
+            loot.forEach(filterOutput(output));
+    }
+
     @ApiStatus.Internal
     public void captureEntity(MovementContext context, ServerLevel level, LivingEntity entity, Consumer<ItemStack> output) {
         if (!entity.isBaby() && level.getGameRules().getBoolean(GameRules.RULE_DOMOBLOOT)) {
+            var collect = filterOutput(output);
             var lootParams = buildCaptureLootContext(context, level, entity);
             var lootTable = level.getServer().reloadableRegistries().getLootTable(entity.getLootTable());
-            lootTable.getRandomItems(lootParams, entity.getLootTableSeed(), output);
+            lootTable.getRandomItems(lootParams, entity.getLootTableSeed(), collect);
 
             var customDrops = new ArrayList<ItemEntity>();
             var previousDrops = entity.captureDrops(customDrops);
@@ -128,11 +148,11 @@ public abstract class AbstractFishingNetContext<T extends FishingHook> {
             } finally {
                 entity.captureDrops(previousDrops);
             }
-            customDrops.forEach(drop -> output.accept(drop.getItem()));
+            customDrops.forEach(drop -> collect.accept(drop.getItem()));
 
             if (CIFConfig.server().fishingNetCapturedCreatureDropExpNugget.get()) {
                 int experience = EventHooks.getExperienceDrop(entity, player, entity.getExperienceReward(level, entity));
-                output.accept(new ItemStack(AllItems.EXP_NUGGET.get(), Math.ceilDiv(experience, 3)));
+                collect.accept(new ItemStack(AllItems.EXP_NUGGET.get(), Math.ceilDiv(experience, 3)));
             }
         }
         entity.discard();

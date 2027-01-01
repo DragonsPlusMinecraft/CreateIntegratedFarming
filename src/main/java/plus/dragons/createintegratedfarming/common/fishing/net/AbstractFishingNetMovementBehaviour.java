@@ -20,14 +20,11 @@ package plus.dragons.createintegratedfarming.common.fishing.net;
 
 import com.simibubi.create.api.behaviour.movement.MovementBehaviour;
 import com.simibubi.create.content.contraptions.behaviour.MovementContext;
-import java.util.ArrayList;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.entity.EntityTypeTest;
 import net.minecraft.world.phys.AABB;
-import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.event.entity.player.ItemFishedEvent;
 import org.jetbrains.annotations.ApiStatus;
 import plus.dragons.createintegratedfarming.config.CIFConfig;
 
@@ -70,14 +67,8 @@ public abstract class AbstractFishingNetMovementBehaviour<T extends AbstractFish
             var isValid = fishing.visitNewPositon(level, pos);
             if (!isValid || fishing.timeUntilCatch > 0)
                 return;
-            if (fishing.canCatch()) {
-                var catchContext = fishing.buildFishingCatchContext(context, level, pos);
-                var loots = new ArrayList<>(FishingNetCatchProviders.getCatch(catchContext));
-                var event = NeoForge.EVENT_BUS.post(new ItemFishedEvent(loots, 0, fishing.getFishingHook()));
-                if (!event.isCanceled()) {
-                    loots.forEach(stack -> collectOrDropItem(context, stack));
-                }
-            }
+            if (fishing.canCatch())
+                fishing.catchFish(context, level, pos, stack -> collectOrDropItem(context, stack));
             fishing.reset(level);
         }
     }

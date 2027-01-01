@@ -198,3 +198,10 @@ The [arm interaction point](src/main/java/plus/dragons/createintegratedfarming/c
 | `FAST_SAWING` | `#create_integrated_farming:fast_sawing` | Cap the hardness used for cutting progress on already eligible blocks. |
 
 See the [datapack guide](MODPACK_README.md#vertical-plant-tags) for defaults and overrides.
+
+## Output Item Tags
+
+[CIFItemTags](src/main/java/plus/dragons/createintegratedfarming/common/registry/CIFItemTags.java) defines two [datapack filters](MODPACK_README.md#fishing-net-and-roost-output-tags). Use `stack.is(tag)` at the point of use so changes take effect on `/reload`.
+
+* `FISHING_NET_DISALLOWED` applies after the catch provider and the cancellable `ItemFishedEvent`. Providers should return the original roll. The net filters catches and captured-creature drops before routing them to storage or overflow.
+* `ROOST_DISALLOWED` applies to production loot and to the outputs in the server's JEI snapshot. The server rebuilds the snapshot on datapack reload. Feeding inputs and `using_converts_to` stacks stay independent of the production filter.

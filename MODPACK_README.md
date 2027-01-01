@@ -4,6 +4,24 @@ This document covers data-driven customization for Create: Integrated Farming. J
 
 ## Crop Harvesting
 
+The Vacuum Harvester automatically supports mature `CropBlock` crops, Cocoa, Sweet Berry Bushes, Nether Wart, and simple non-solid bushes with an integer `age` property. Structured or multi-block crops that need custom drops or post-harvest states require the [Java API](DEV_README.md).
+
+The Mechanical Harvester and both stationary and moving Vacuum Harvesters also share these built-in rules.
+
+| Crop | Ready when | With replanting enabled |
+| --- | --- | --- |
+| Cobblemon berries | Fruiting at age 5 | Pick the actual berries, including mutations, and return the plant to age 3. |
+| Cobblemon Hearty Grains | Both halves are present at age 6 | Harvest the upper half once and keep the root at age 3 with its waterlogged state. No seed is consumed. |
+| Cobblemon mint (all six colours) | Age 7 | Consume one matching seed and reset the age to 0. Wild plants stay wild. |
+| Cobblemon Medicinal Leek | Age 3 | Consume one leek and keep the water source or waterlogged support below it. |
+| Confluence herbs and grains listed below | Maximum age | Use the crop's own loot table and consume its matching seed. |
+
+With replanting disabled, berry plants stay in place while mint and Medicinal Leek are removed. Both halves of Hearty Grains drop loot and retain their original fluids. Hearty Grains are available in Cobblemon 1.7.3 and 1.8.x. Older versions without this crop still support the other rules.
+
+The supported Confluence crops are Stellar Blossom, Cloudweaver, Floating Wheat, Waterleaf, Fireblossom, Moonglow, Blinkroot, Shiverthorn, Daybloom, and Deathweed. Glimmer Rice is excluded.
+
+With partial harvesting enabled, harvesters can pick the ten Confluence crops, mint, and Medicinal Leek above age 0. Berries and Hearty Grains always wait for maturity.
+
 ### Preventing Mechanical Harvesting
 
 Add a block to `#create:non_harvestable` to exclude it from the Mechanical Harvester, the Vacuum Harvester, and the Mechanical Arm picking rules described below.
@@ -18,27 +36,6 @@ For example, this `data/create/tags/block/non_harvestable.json` keeps hanging go
   ]
 }
 ```
-
-The Vacuum Harvester automatically supports mature `CropBlock` crops, Cocoa, Sweet Berry Bushes, Nether Wart, and simple non-solid bushes with an integer `age` property. Structured or multi-block crops that need custom drops or post-harvest states require the Java API described in [DEV_README.md](DEV_README.md).
-
-### Cobblemon crops
-
-The Mechanical Harvester and both stationary and moving Vacuum Harvesters use the same crop rules. Hearty Grains are available in Cobblemon 1.7.3 and 1.8.x. Older versions without this crop can still use the other rules.
-
-| Crop | Ready when | With replanting enabled |
-| --- | --- | --- |
-| Berries | Fruiting at age 5 | Pick the actual berries, including mutations, and return the same plant to age 3. |
-| Hearty Grains | Both halves are present at age 6 | Harvest the upper half once and keep the root at age 3, including its waterlogged state. No seed is charged. |
-| All six mint colours | Age 7 | Consume one matching seed and reset the age to 0. Wild plants stay wild. |
-| Medicinal Leek | Age 3 | Consume one leek and keep the water source or waterlogged support below it. |
-
-With replanting disabled, picking berries still leaves the plant intact. Both halves of Hearty Grains contribute their drops and each cell retains its original fluid. Mint and Medicinal Leek follow the normal crop removal rules. Partial harvesting applies to mint and Medicinal Leek. Berries and Hearty Grains always wait for maturity.
-
-### Built-in Confluence Crop Support
-
-When Confluence is installed, the Mechanical Harvester and Vacuum Harvester have explicit support for Stellar Blossom, Cloudweaver, Floating Wheat, Waterleaf, Fireblossom, Moonglow, Blinkroot, Shiverthorn, Daybloom, and Deathweed. Each crop is mapped to its matching Confluence seed so Vacuum Harvester replanting consumes the correct item.
-
-These handlers use the harvested block state's upstream loot table, including its normal tool and event context. With partial-growth harvesting disabled, only maximum-age crops are harvested; when enabled, any crop above age zero can be harvested. Glimmer Rice is intentionally excluded because it does not yet expose a complete seed, loot, and multi-block growth contract.
 
 ### Vacuum Harvester Range and Pressure Cycle
 
@@ -105,6 +102,42 @@ The only default entry is the optional My Nether's Delight block `mynethersdelig
   "values": []
 }
 ```
+
+## Fishing Net and Roost Output Tags
+
+Both item tags are empty by default. Add item IDs or nested item tags to either file in your datapack and run `/reload`. No server config change is needed.
+
+| Item tag | Applies to |
+| --- | --- |
+| `#create_integrated_farming:fishing_net_disallowed` | Water and lava catches, drops from captured creatures, and experience nuggets. This also covers nets on Sable sublevels. |
+| `#create_integrated_farming:roost_disallowed` | New products from every [Roost production loot table](#roost-production-loot-tables). |
+
+For example, put this in `data/create_integrated_farming/tags/item/fishing_net_disallowed.json` to keep Starcatcher's own epic and legendary fish out of nets. The optional entries let the pack load without Starcatcher.
+
+```json
+{
+  "replace": false,
+  "values": [
+    { "id": "#starcatcher:epic_starcaught_fishes", "required": false },
+    { "id": "#starcatcher:legendary_starcaught_fishes", "required": false }
+  ]
+}
+```
+
+To include fish from other mods covered by Starcatcher, use `#starcatcher:epic_fishes` and `#starcatcher:legendary_fishes` instead.
+
+To stop Roosts from producing vanilla eggs, put this in `data/create_integrated_farming/tags/item/roost_disallowed.json`.
+
+```json
+{
+  "replace": false,
+  "values": ["minecraft:egg"]
+}
+```
+
+Machines discard matching stacks before storage or overflow, without rerolling the loot. If a tag excludes the entire roll, the machine starts its next cycle on schedule. Nets still consume captured creatures. Fishing by hand, items already in storage, and containers returned by feeding are unaffected.
+
+After `/reload`, JEI updates the Roost recipes for connected players. It hides excluded products from the output slot and item lookups, keeps feeding information visible, and shows `?` when no output can be listed. Dynamic drops are still checked when the Roost produces them.
 
 ## Roost Feeding
 
