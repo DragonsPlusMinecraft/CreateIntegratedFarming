@@ -174,20 +174,20 @@ A custom implementation should:
 - Use the real loot table when the upstream crop is broken, or reproduce the upstream interaction exactly for right-click harvests.
 - Test both the Mechanical Harvester path and the area-harvester path, including repeated calls and full inventories.
 
-Reference implementations are available in:
+Choose a reference implementation based on what happens to the plant after harvesting.
 
-- [Farmer's Delight tomato harvesting](src/integration/farmersdelight/java/plus/dragons/createintegratedfarming/integration/farmersdelight/farming/harvest/TomatoHarvestBehaviour.java)
-- [Windswept wild berry harvesting](src/integration/windswept/java/plus/dragons/createintegratedfarming/integration/windswept/farming/harvest/WildBerryHarvestBehaviour.java)
-- [Nether's Exoticism pitaya harvesting](src/integration/nethersexoticism/java/plus/dragons/createintegratedfarming/integration/nethersexoticism/farming/harvest/PitayaHarvestBehaviour.java)
-- [Cobblemon crops](src/integration/cobblemon/java/plus/dragons/createintegratedfarming/integration/cobblemon/farming/harvest/CobblemonHarvestBehaviour.java) share an `AreaCompatibleHarvestBehaviour` across both machines. Hearty Grains use a single root anchor. Berries use the existing block entity's harvest method so mutations survive collection.
+- [Reset a berry bush in place after picking](src/integration/windswept/java/plus/dragons/createintegratedfarming/integration/windswept/farming/harvest/WildBerryHarvestBehaviour.java)
+- [Restore the supporting rope after cutting a climbing crop](src/integration/farmersdelight/java/plus/dragons/createintegratedfarming/integration/farmersdelight/farming/harvest/TomatoHarvestBehaviour.java)
+- [Preserve waterlogging and orient the replacement block using the harvester's motion](src/integration/nethersexoticism/java/plus/dragons/createintegratedfarming/integration/nethersexoticism/farming/harvest/PitayaHarvestBehaviour.java)
+- [Harvest both halves of a crop once using a shared root position](src/integration/cobblemon/java/plus/dragons/createintegratedfarming/integration/cobblemon/farming/harvest/CobblemonHarvestBehaviour.java)
 
-## Mechanical Arm inputs
+## Mechanical Arm Inputs
 
-For a single block with a fixed yield, start with the [arm harvest data map](MODPACK_README.md#mechanical-arm-picking). The generic interaction point has priority `-1`, below Create's default priority of `0`. A dedicated point can handle a crop that depends on another mod's settings or loot tables.
+For a single block with a fixed yield, start with the [arm harvest data map](MODPACK_README.md#adding-a-picking-rule). The [generic interaction point](src/main/java/plus/dragons/createintegratedfarming/common/farming/harvest/ArmHarvestInteractionPoint.java) has priority `-1`. Register a dedicated point at Create's default priority of `0` when picking depends on another mod's settings or loot tables.
 
 Create can simulate extraction multiple times before it finds an output. Keep simulation free of world changes, random rolls, and item spawns. On the server, recheck the current state before committing and return the item only when the state update succeeds.
 
-The [arm interaction point](src/main/java/plus/dragons/createintegratedfarming/common/farming/harvest/ArmHarvestInteractionPoint.java) handles selection, targeting, and transfer. The [Bountiful Fares adapter](src/integration/bountifulfares/java/plus/dragons/createintegratedfarming/integration/bountifulfares/farming/harvest/HangingFruitArmInteractionPointType.java) resolves the six fruit yields at server startup and refreshes table-based yields on datapack reload.
+For [picking rules backed by loot tables](src/integration/bountifulfares/java/plus/dragons/createintegratedfarming/integration/bountifulfares/farming/harvest/HangingFruitArmInteractionPointType.java), resolve the guaranteed item at server startup and refresh it on datapack reload. Skip the pick if the table cannot guarantee a single item.
 
 ## Saw Tag Constants
 

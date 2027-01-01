@@ -3,8 +3,8 @@ A mod offering integrated farming automation for Create.
 
 ## Integration guides
 
-* [Modpack and datapack guide](MODPACK_README.md) covers crop support, Mechanical Arm picking rules, saw tags, Roost production, and [Fishing Net and Roost output filters](MODPACK_README.md#fishing-net-and-roost-output-tags).
-* [Developer guide](DEV_README.md) covers custom harvest behaviours and Create integration points.
+* [Modpack and datapack guide](MODPACK_README.md) — Configure harvesters, Mechanical Arms, saws, Fishing Nets, and Roosts.
+* [Developer guide](DEV_README.md) — Implement custom harvest behaviours and Mechanical Arm inputs.
 
 ## Contribute
 Feel free to open a PR to either translate the mod or to add another feature! All help is appreciated!
